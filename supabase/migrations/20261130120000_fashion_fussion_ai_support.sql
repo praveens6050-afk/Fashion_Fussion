@@ -45,6 +45,23 @@ begin
 end;
 $function$;
 
+create or replace function public.support_ai_consume_request()
+returns boolean
+language plpgsql
+security definer
+set search_path = 'pg_catalog', 'public'
+as $function$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  return public.consume_api_rate_limit(v_uid::text, 'support_ai_request', 20, 3600);
+end;
+$function$;
+
+revoke all on function public.support_ai_consume_request() from public, anon;
+grant execute on function public.support_ai_consume_request() to authenticated;
+
 create or replace function public.support_bot_save_ai_reply(p_ticket_id bigint, p_message text)
 returns boolean
 language plpgsql
