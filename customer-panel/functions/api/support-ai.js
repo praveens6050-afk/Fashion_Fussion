@@ -67,25 +67,36 @@ export async function onRequestPost({ request, env }) {
         body: JSON.stringify({ p_ticket_id: ticketId, p_message: message })
       });
     }
-    const allowed = await supabaseFetch(env, "/rest/v1/rpc/support_ai_consume_request", token, { method: "POST", body: "{}" });
-    if (allowed !== true) return new Response(JSON.stringify({ error: "AI support limit reached. Please request a live agent or try again later." }), { status: 429, headers: { "Content-Type": "application/json", ...responseCors } });
-
     const ticketRows = await supabaseFetch(
       env,
       "/rest/v1/support_tickets?id=eq." + ticketId + "&select=id,channel,issue_type,subject,order_id,support_mode,status",
       token
     );
     const ticket = ticketRows?.[0];
-    if (!ticket || ticket.channel !== "customer_support") return json({ error: "Support ticket not found." }, 404);
-    if (ticket.support_mode !== "bot" || ["closed", "resolved"].includes(ticket.status)) {
-      return new Response(JSON.stringify({ ok: true, handed_off: ticket.support_mode === "human" }), { headers: { "Content-Type": "application/json", ...responseCors } });
-    }
+    if (!ticket || ticket.channel !== "customer_support") return new Response(JSON.stringify({ error: "Support ticket not found." }), { status: 404, headers: { "Content-Type": "application/json", ...responseCors } });
 
-    const messages = await supabaseFetch(
+    let messages = await supabaseFetch(
       env,
       "/rest/v1/support_ticket_messages?ticket_id=eq." + ticketId + "&select=sender_role,message,created_at&order=created_at.desc&limit=12",
       token
     );
+    // create_support_ticket may return an existing open ticket without inserting the new opening message.
+    if (messageAlreadySaved && !(messages || []).some(item => item.sender_role === "customer" && item.message === message)) {
+      await supabaseFetch(env, "/rest/v1/rpc/send_support_ticket_message", token, {
+        method: "POST",
+        body: JSON.stringify({ p_ticket_id: ticketId, p_message: message })
+      });
+      messages = await supabaseFetch(
+        env,
+        "/rest/v1/support_ticket_messages?ticket_id=eq." + ticketId + "&select=sender_role,message,created_at&order=created_at.desc&limit=12",
+        token
+      );
+    }
+    if (ticket.support_mode !== "bot" || ["closed", "resolved"].includes(ticket.status)) {
+      return new Response(JSON.stringify({ ok: true, handed_off: ticket.support_mode === "human" }), { headers: { "Content-Type": "application/json", ...responseCors } });
+    }
+    const allowed = await supabaseFetch(env, "/rest/v1/rpc/support_ai_consume_request", token, { method: "POST", body: "{}" });
+    if (allowed !== true) return new Response(JSON.stringify({ error: "AI support limit reached. Please request a live agent or try again later." }), { status: 429, headers: { "Content-Type": "application/json", ...responseCors } });
     let orderContext = "No order is linked to this ticket.";
     if (ticket.order_id) {
       const orders = await supabaseFetch(
