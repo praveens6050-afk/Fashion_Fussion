@@ -1,16 +1,16 @@
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const MAX_MESSAGE = 2000;
-const cors = {
-  "Access-Control-Allow-Origin": "https://www.fashionfussion.in",
+const cors = (origin = "https://www.fashionfussion.in") => ({
+  "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Authorization, Content-Type",
   "Vary": "Origin"
-};
+});
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors() }
   });
 }
 
@@ -35,18 +35,19 @@ async function supabaseFetch(env, path, token, init = {}) {
   return data;
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: cors });
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: cors(request.headers.get("Origin") || "https://www.fashionfussion.in") });
 }
 
 export async function onRequestPost({ request, env }) {
   if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return json({ error: "AI support is not configured yet." }, 503);
   }
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== "https://www.fashionfussion.in" && origin !== "https://fashionfussion.in") {
-    return json({ error: "Origin not allowed." }, 403);
+  const origin = request.headers.get("Origin") || "https://www.fashionfussion.in";
+  if (origin !== "https://www.fashionfussion.in" && origin !== "https://fashionfussion.in") {
+    return new Response(JSON.stringify({ error: "Origin not allowed." }), { status: 403, headers: { "Content-Type": "application/json", ...cors("https://www.fashionfussion.in") } });
   }
+  const responseCors = cors(origin);
   const auth = request.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return json({ error: "Please sign in to use support chat." }, 401);
@@ -55,14 +56,19 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const ticketId = Number(body?.ticket_id);
   const message = safeText(body?.message, MAX_MESSAGE);
+  const messageAlreadySaved = body?.message_already_saved === true;
   if (!Number.isSafeInteger(ticketId) || ticketId < 1 || !message) return json({ error: "A support ticket and message are required." }, 400);
 
   try {
-    // The existing authenticated RPC remains the only way to add a customer message.
-    await supabaseFetch(env, "/rest/v1/rpc/send_support_ticket_message", token, {
-      method: "POST",
-      body: JSON.stringify({ p_ticket_id: ticketId, p_message: message })
-    });
+    // New-ticket creation already saves its first message; other replies use the existing authenticated RPC.
+    if (!messageAlreadySaved) {
+      await supabaseFetch(env, "/rest/v1/rpc/send_support_ticket_message", token, {
+        method: "POST",
+        body: JSON.stringify({ p_ticket_id: ticketId, p_message: message })
+      });
+    }
+    const allowed = await supabaseFetch(env, "/rest/v1/rpc/support_ai_consume_request", token, { method: "POST", body: "{}" });
+    if (allowed !== true) return new Response(JSON.stringify({ error: "AI support limit reached. Please request a live agent or try again later." }), { status: 429, headers: { "Content-Type": "application/json", ...responseCors } });
 
     const ticketRows = await supabaseFetch(
       env,
@@ -72,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     const ticket = ticketRows?.[0];
     if (!ticket || ticket.channel !== "customer_support") return json({ error: "Support ticket not found." }, 404);
     if (ticket.support_mode !== "bot" || ["closed", "resolved"].includes(ticket.status)) {
-      return json({ ok: true, handed_off: ticket.support_mode === "human" });
+      return new Response(JSON.stringify({ ok: true, handed_off: ticket.support_mode === "human" }), { headers: { "Content-Type": "application/json", ...responseCors } });
     }
 
     const messages = await supabaseFetch(
@@ -133,9 +139,9 @@ export async function onRequestPost({ request, env }) {
       method: "POST",
       body: JSON.stringify({ p_ticket_id: ticketId, p_message: reply })
     });
-    return json({ ok: true, handed_off: false });
+    return new Response(JSON.stringify({ ok: true, handed_off: false }), { headers: { "Content-Type": "application/json", ...responseCors } });
   } catch (error) {
     // Do not expose provider errors or database details to the browser.
-    return json({ error: "I couldn't prepare an AI reply just now. Please try again or request a live agent." }, 502);
+    return new Response(JSON.stringify({ error: "I couldn't prepare an AI reply just now. Please try again or request a live agent." }), { status: 502, headers: { "Content-Type": "application/json", ...responseCors } });
   }
 }
