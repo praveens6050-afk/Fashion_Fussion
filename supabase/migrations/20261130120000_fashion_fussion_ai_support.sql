@@ -94,7 +94,7 @@ begin
   end if;
 
   insert into public.support_ticket_messages(ticket_id, sender_user_id, sender_role, message, source)
-  values (p_ticket_id, null, 'bot', v_message, 'ai');
+  values (p_ticket_id, null, 'bot', v_message, 'system');
 
   update public.support_tickets
      set bot_last_replied_at = now(),
