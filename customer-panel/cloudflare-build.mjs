@@ -9,7 +9,7 @@ const excludedFiles = new Set(['package.json', 'package-lock.json', 'wrangler.to
 async function copyTree(src, dest, relative = '') {
   await mkdir(dest, { recursive: true });
   for (const entry of await readdir(src, { withFileTypes: true })) {
-    if (!relative && entry.isDirectory() && excludedDirs.has(entry.name)) continue;
+    if ((!relative && excludedDirs.has(entry.name)) || (entry.isDirectory() && entry.name === 'functions')) continue;
     if (!relative && entry.isFile() && excludedFiles.has(entry.name)) continue;
     const nextRelative = relative ? `${relative}/${entry.name}` : entry.name;
     const from = path.join(src, entry.name);
