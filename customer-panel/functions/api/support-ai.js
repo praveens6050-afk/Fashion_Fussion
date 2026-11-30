@@ -40,10 +40,10 @@ export async function onRequestOptions({ request }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-    return json({ error: "AI support is not configured yet." }, 503);
-  }
   const origin = request.headers.get("Origin") || "https://www.fashionfussion.in";
+  if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    return json({ error: "AI support is not configured yet." }, 503, origin);
+  }
   if (origin !== "https://www.fashionfussion.in" && origin !== "https://fashionfussion.in") {
     return new Response(JSON.stringify({ error: "Origin not allowed." }), { status: 403, headers: { "Content-Type": "application/json", ...cors("https://www.fashionfussion.in") } });
   }
@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   if (!token) return json({ error: "Please sign in to use support chat." }, 401, origin);
 
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400, origin); }
   const ticketId = Number(body?.ticket_id);
   const message = safeText(body?.message, MAX_MESSAGE);
   const messageAlreadySaved = body?.message_already_saved === true;
