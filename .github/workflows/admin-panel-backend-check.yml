@@ -1,0 +1,28 @@
+name: Admin panel backend checks
+
+on:
+  pull_request:
+    branches:
+      - cloudflare-admin
+    paths:
+      - "admin-panel/backend/**"
+      - "admin-panel/api/**"
+      - ".github/workflows/admin-panel-backend-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run backend syntax checks
+        working-directory: admin-panel/backend
+        run: npm test
