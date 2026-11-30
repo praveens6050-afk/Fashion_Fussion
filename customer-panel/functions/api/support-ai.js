@@ -7,10 +7,10 @@ const cors = (origin = "https://www.fashionfussion.in") => ({
   "Vary": "Origin"
 });
 
-function json(data, status = 200) {
+function json(data, status = 200, origin = "https://www.fashionfussion.in") {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors() }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors(origin) }
   });
 }
 
@@ -50,14 +50,14 @@ export async function onRequestPost({ request, env }) {
   const responseCors = cors(origin);
   const auth = request.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!token) return json({ error: "Please sign in to use support chat." }, 401);
+  if (!token) return json({ error: "Please sign in to use support chat." }, 401, origin);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const ticketId = Number(body?.ticket_id);
   const message = safeText(body?.message, MAX_MESSAGE);
   const messageAlreadySaved = body?.message_already_saved === true;
-  if (!Number.isSafeInteger(ticketId) || ticketId < 1 || !message) return json({ error: "A support ticket and message are required." }, 400);
+  if (!Number.isSafeInteger(ticketId) || ticketId < 1 || !message) return json({ error: "A support ticket and message are required." }, 400, origin);
 
   try {
     // New-ticket creation already saves its first message; other replies use the existing authenticated RPC.
