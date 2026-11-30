@@ -81,7 +81,7 @@ export async function onRequestPost({ request, env }) {
       token
     );
     // create_support_ticket may return an existing open ticket without inserting the new opening message.
-    if (messageAlreadySaved && !(messages || []).some(item => item.sender_role === "customer" && item.message === message)) {
+    if (messageAlreadySaved && !((messages || [])[0]?.sender_role === "customer" && (messages || [])[0]?.message === message)) {
       await supabaseFetch(env, "/rest/v1/rpc/send_support_ticket_message", token, {
         method: "POST",
         body: JSON.stringify({ p_ticket_id: ticketId, p_message: message })
