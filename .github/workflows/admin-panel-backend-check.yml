@@ -7,6 +7,7 @@ on:
     paths:
       - "admin-panel/backend/**"
       - "admin-panel/api/**"
+      - "admin-panel/shiprocket-auth-worker/**"
       - ".github/workflows/admin-panel-backend-check.yml"
   workflow_dispatch:
 
@@ -26,3 +27,5 @@ jobs:
       - name: Run backend syntax checks
         working-directory: admin-panel/backend
         run: npm test
+      - name: Check Durable Object syntax
+        run: node --check admin-panel/shiprocket-auth-worker/src/index.js
