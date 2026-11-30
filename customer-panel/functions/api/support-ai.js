@@ -7,6 +7,12 @@ const cors = (origin = "https://www.fashionfussion.in") => ({
   "Vary": "Origin"
 });
 
+function isAllowedOrigin(origin) {
+  return origin === "https://www.fashionfussion.in" ||
+    origin === "https://fashionfussion.in" ||
+    /^https:\/\/[a-z0-9-]+\.fashion-fussion-customer\.pages\.dev$/.test(origin);
+}
+
 function json(data, status = 200, origin = "https://www.fashionfussion.in") {
   return new Response(JSON.stringify(data), {
     status,
@@ -36,7 +42,9 @@ async function supabaseFetch(env, path, token, init = {}) {
 }
 
 export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: cors(request.headers.get("Origin") || "https://www.fashionfussion.in") });
+  const origin = request.headers.get("Origin") || "https://www.fashionfussion.in";
+  if (!isAllowedOrigin(origin)) return new Response(null, { status: 403, headers: cors("https://www.fashionfussion.in") });
+  return new Response(null, { status: 204, headers: cors(origin) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -44,7 +52,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return json({ error: "AI support is not configured yet." }, 503, origin);
   }
-  if (origin !== "https://www.fashionfussion.in" && origin !== "https://fashionfussion.in") {
+  if (!isAllowedOrigin(origin)) {
     return new Response(JSON.stringify({ error: "Origin not allowed." }), { status: 403, headers: { "Content-Type": "application/json", ...cors("https://www.fashionfussion.in") } });
   }
   const responseCors = cors(origin);
