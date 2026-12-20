@@ -1,0 +1,42 @@
+:root {
+  --ff-support-launcher: oklch(34% .055 221);
+  --ff-support-launcher-hover: oklch(27% .05 221);
+  --ff-support-launcher-ink: oklch(98% .005 80);
+  --ff-support-launcher-focus: oklch(44% .08 221);
+}
+#ffSupportLauncherRoot {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 10000;
+}
+.ff-react-support-ready #ffSupportLauncher:not(.ffReactLauncher) {
+  display: none !important;
+}
+#ffSupportReactLauncher.ffReactLauncher {
+  min-height: 48px;
+  padding-inline: 16px;
+  border: 1px solid var(--ff-support-launcher);
+  border-radius: 3px;
+  background: var(--ff-support-launcher);
+  color: var(--ff-support-launcher-ink);
+  box-shadow: 0 5px 18px rgb(22 34 38 / 22%);
+}
+#ffSupportReactLauncher.ffReactLauncher:hover {
+  background: var(--ff-support-launcher-hover);
+}
+#ffSupportReactLauncher.ffReactLauncher:focus-visible {
+  outline: 2px solid var(--ff-support-launcher-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  #ffSupportLauncherRoot {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ffSupportReactLauncher.ffReactLauncher {
+    transition: none;
+  }
+}
