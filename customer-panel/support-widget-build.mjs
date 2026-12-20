@@ -8,6 +8,8 @@ await build({
   platform: 'browser',
   target: ['es2020'],
   outfile: path.join('dist', 'support-widget.js'),
+  assetNames: 'assets/[name]-[hash]',
+  loader: { '.woff2': 'file' },
   jsx: 'automatic',
   logLevel: 'info'
 });
