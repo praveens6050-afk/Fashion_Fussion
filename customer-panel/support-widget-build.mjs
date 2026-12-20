@@ -1,0 +1,15 @@
+import { build } from 'esbuild';
+import path from 'node:path';
+
+await build({
+  entryPoints: ['support-widget.jsx'],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  outfile: path.join('dist', 'support-widget.js'),
+  jsx: 'automatic',
+  logLevel: 'info'
+});
+
+console.log('React support launcher bundled for Cloudflare Pages.');
