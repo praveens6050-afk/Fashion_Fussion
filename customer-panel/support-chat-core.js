@@ -17,8 +17,8 @@ function customerCareMarkup(signedIn=false){return '<div class="ffReq"><b>Custom
 function shell(){
   if($('ffSupportLauncher'))return;
   const b=document.createElement('button');b.id='ffSupportLauncher';b.type='button';b.textContent='💬 Support';document.body.appendChild(b);
-  const p=document.createElement('section');p.id='ffSupportPanel';p.setAttribute('aria-label','Customer Support');
-  p.innerHTML='<div id="ffSupportHead"><span>Customer Support</span><button id="ffSupportClose" type="button" aria-label="Close">×</button></div><div id="ffSupportBody"></div><div class="ffInput" id="ffSupportInput" hidden><input id="ffSupportText" maxlength="5000" placeholder="Type your reply or say live agent"><button id="ffSupportSend" type="button">Send</button></div>';
+  const p=document.createElement('section');p.id='ffSupportPanel';p.setAttribute('role','dialog');p.setAttribute('aria-labelledby','ffSupportTitle');p.setAttribute('aria-modal','false');
+  p.innerHTML='<div id="ffSupportHead"><span id="ffSupportTitle">Customer Support</span><button id="ffSupportClose" type="button" aria-label="Close">×</button></div><div id="ffSupportBody"></div><div class="ffInput" id="ffSupportInput" hidden><label class="ffInputLabel" for="ffSupportText">Your message</label><input id="ffSupportText" maxlength="5000" placeholder="Type your reply or say live agent"><button id="ffSupportSend" type="button">Send</button></div>';
   document.body.appendChild(p);
   b.onclick=()=>{p.classList.toggle('open');if(p.classList.contains('open'))home()};
   $('ffSupportClose').onclick=()=>p.classList.remove('open');
