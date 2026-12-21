@@ -5,3 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [ai]
 binding = "AI"
+
+[vars]
+SUPABASE_URL = "https://gmdevprqtvoshbbytsxf.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_cBskcrMhDQhLLgTbYLFMuA_6nazgFVA"
