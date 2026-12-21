@@ -19,6 +19,8 @@ function SupportLauncher() {
         variant="primary"
         endContent={<Query aria-hidden="true" intensity={0.18} play={false} theme="light" style={{ width: 26, height: 21 }} />}
         aria-controls="ffSupportPanel"
+        aria-haspopup="dialog"
+        aria-expanded="false"
         onClick={() => document.getElementById('ffSupportLauncher')?.click()}
       />
     </Theme>

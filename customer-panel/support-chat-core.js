@@ -16,12 +16,14 @@ function senderLabel(role){return role==='seller'?'Seller':role==='admin'?'Admin
 function customerCareMarkup(signedIn=false){return '<div class="ffReq"><b>Customer & product support</b><p>'+(signedIn?'Start a Customer Support chat for product, order, payment, delivery, return/refund or account help. The Support Bot replies first and you can switch to a live agent anytime.':'Email Customer Care, or sign in to start a support chat and request a live agent when needed.')+'</p><a class="ffBtn ffMailBtn" href="mailto:'+CUSTOMER_CARE_EMAIL+'?subject=Fashion_Fussion%20Customer%20Support">Email '+CUSTOMER_CARE_EMAIL+'</a></div>'}
 function shell(){
   if($('ffSupportLauncher'))return;
-  const b=document.createElement('button');b.id='ffSupportLauncher';b.type='button';b.textContent='💬 Support';document.body.appendChild(b);
+  const b=document.createElement('button');b.id='ffSupportLauncher';b.type='button';b.textContent='Support';b.setAttribute('aria-controls','ffSupportPanel');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');document.body.appendChild(b);
   const p=document.createElement('section');p.id='ffSupportPanel';p.setAttribute('role','dialog');p.setAttribute('aria-labelledby','ffSupportTitle');p.setAttribute('aria-modal','false');
   p.innerHTML='<div id="ffSupportHead"><span id="ffSupportTitle">Customer Support</span><button id="ffSupportClose" type="button" aria-label="Close">×</button></div><div id="ffSupportBody"></div><div class="ffInput" id="ffSupportInput" hidden><label class="ffInputLabel" for="ffSupportText">Your message</label><input id="ffSupportText" maxlength="5000" placeholder="Type your reply or say live agent"><button id="ffSupportSend" type="button">Send</button></div>';
   document.body.appendChild(p);
-  b.onclick=()=>{p.classList.toggle('open');if(p.classList.contains('open'))home()};
-  $('ffSupportClose').onclick=()=>p.classList.remove('open');
+  b.onclick=()=>{p.classList.toggle('open');const expanded=p.classList.contains('open');b.setAttribute('aria-expanded',String(expanded));const reactLauncher=document.getElementById('ffSupportReactLauncher');if(reactLauncher)reactLauncher.setAttribute('aria-expanded',String(expanded));if(expanded)home()};
+  const closePanel=()=>{p.classList.remove('open');const launcher=document.getElementById('ffSupportReactLauncher')||b;launcher.setAttribute('aria-expanded','false');launcher.focus()};
+  $('ffSupportClose').onclick=closePanel;
+  p.addEventListener('keydown',event=>{if(event.key==='Escape'&&p.classList.contains('open'))closePanel()});
   $('ffSupportSend').onclick=sendReply;
 }
 const body=()=>$('ffSupportBody'),input=()=>$('ffSupportInput');

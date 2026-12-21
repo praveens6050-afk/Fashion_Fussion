@@ -17,5 +17,5 @@ if(['index.html','account.html','quote-checkout.html'].includes(page)&&!document
   addScript('business-registration-trust.js?v=3','data-registration-trust');
 }
 addScript('support-widget.js?v=2','data-support-widget');
-addScript('support-chat-core.js?v=17','data-support-chat-core');
+addScript('support-chat-core.js?v=18','data-support-chat-core');
 })();
