@@ -25,10 +25,12 @@ function safeText(value, max = 1800) {
 }
 
 async function supabaseFetch(env, path, token, init = {}) {
-  const response = await fetch(env.SUPABASE_URL + path, {
+  const supabaseUrl = env.SUPABASE_URL || "https://gmdevprqtvoshbbytsxf.supabase.co";
+  const supabaseKey = env.SUPABASE_ANON_KEY || "sb_publishable_cBskcrMhDQhLLgTbYLFMuA_6nazgFVA";
+  const response = await fetch(supabaseUrl + path, {
     ...init,
     headers: {
-      apikey: env.SUPABASE_ANON_KEY,
+      apikey: supabaseKey,
       Authorization: "Bearer " + token,
       "Content-Type": "application/json",
       ...(init.headers || {})
@@ -49,7 +51,7 @@ export async function onRequestOptions({ request }) {
 
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin") || "https://www.fashionfussion.in";
-  if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+  if (!env.AI) {
     return json({ error: "AI support is not configured yet." }, 503, origin);
   }
   if (!isAllowedOrigin(origin)) {
