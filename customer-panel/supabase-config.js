@@ -41,6 +41,7 @@ window.FF_API_ORIGIN='';
   const compatPage=page.toLowerCase().replace(/\.html$/,'').replace(/[^a-z0-9-]+/g,'-')||'index';
   const homepageBundled=page==='index.html'&&Boolean(document.querySelector('[data-homepage-runtime]'));
   document.documentElement.classList.add('ff-customer-compat','ff-page-'+compatPage);
+  style('customer-panels-premium.css?v=1','data-customer-panels-premium');
   if(!homepageBundled){
     add('customer-browser-compat.js?v=20260923-responsive','data-customer-browser-compat');
     style('customer-responsive.css?v=20260923-responsive','data-customer-responsive');
