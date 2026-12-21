@@ -1,0 +1,61 @@
+/* Fashion Fussion · shared customer panels · Atelier editorial */
+html.ff-customer-compat {
+  --ff-panel-paper: #fffdf9;
+  --ff-panel-paper-soft: #f7f4ee;
+  --ff-panel-ink: #17202c;
+  --ff-panel-muted: #68717c;
+  --ff-panel-line: #e6e0d6;
+  --ff-panel-accent: #c49542;
+  --ff-panel-shadow: 0 16px 42px rgba(19, 27, 37, .075);
+}
+html.ff-customer-compat :is(.panel,.card,.profile-mini,.menu,.summary-card,.checkout-card,.order-card,.address-card,.payment-card,.quote-card,.account-card,.section-card,.business-card,.cart-panel,.wishlist-panel,.modal-content,.dialog-content,[role="dialog"]):not(#ffSupportPanel) {
+  color: var(--ff-panel-ink);
+  background-color: var(--ff-panel-paper);
+  border-color: var(--ff-panel-line);
+  box-shadow: var(--ff-panel-shadow);
+}
+html.ff-customer-compat :is(.panel-head,.head,.card-head,.modal-header,.dialog-header) {
+  border-bottom-color: var(--ff-panel-line);
+}
+html.ff-customer-compat :is(.panel-head h1,.panel-head h2,.head h1,.head h2,.main-title h1,.title h1,.modal-header h1,.modal-header h2,.dialog-header h1,.dialog-header h2) {
+  color: var(--ff-panel-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+html.ff-customer-compat :is(.muted,.note,.subtext,.panel-subtitle,.card-subtitle) { color: var(--ff-panel-muted); }
+html.ff-customer-compat :is(.panel-head,.head,.card-head,.modal-header,.dialog-header)::before {
+  content: "";
+  align-self: stretch;
+  width: 3px;
+  margin-right: 12px;
+  background: var(--ff-panel-accent);
+}
+html.ff-customer-compat :is(.panel-head,.head,.card-head,.modal-header,.dialog-header) { display: flex; align-items: center; }
+html.ff-customer-compat :is(.panel-head,.head,.card-head,.modal-header,.dialog-header) > :is(h1,h2,h3) { margin-right: auto; }
+html.ff-customer-compat :is(.panel, .card, .profile-mini, .menu, .summary-card, .checkout-card, .order-card, .address-card, .payment-card, .quote-card, .account-card, .section-card, .business-card) :is(input:not([type="radio"]):not([type="checkbox"]),select,textarea) {
+  border-color: var(--ff-panel-line);
+  border-radius: 7px;
+  background-color: #fffefa;
+  color: var(--ff-panel-ink);
+}
+html.ff-customer-compat :is(.panel, .card, .profile-mini, .menu, .summary-card, .checkout-card, .order-card, .address-card, .payment-card, .quote-card, .account-card, .section-card, .business-card) :is(input,select,textarea,button,a):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ff-panel-accent) 75%, white);
+  outline-offset: 2px;
+}
+html.ff-customer-compat :is(.panel,.card,.summary-card,.checkout-card,.order-card,.address-card,.payment-card,.quote-card,.account-card,.section-card,.business-card) :is(.btn,button[type="submit"],.primary,.primary-btn) {
+  border-radius: 6px;
+}
+html.ff-customer-compat :is(.panel,.card,.summary-card,.checkout-card,.order-card,.address-card,.payment-card,.quote-card,.account-card,.section-card,.business-card) hr {
+  border: 0;
+  border-top: 1px solid var(--ff-panel-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+ html.ff-customer-compat :is(.panel,.card,.summary-card,.checkout-card,.order-card,.address-card,.payment-card,.quote-card,.account-card,.section-card,.business-card) { transition: border-color .18s ease, box-shadow .18s ease; }
+}
+@media (max-width: 640px) {
+ html.ff-customer-compat :is(.modal-content,.dialog-content,[role="dialog"]) { max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+ html.ff-customer-compat *, html.ff-customer-compat *::before, html.ff-customer-compat *::after { scroll-behavior: auto !important; }
+}

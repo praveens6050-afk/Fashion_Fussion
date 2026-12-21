@@ -1,0 +1,21 @@
+/* Hallmark · support launcher · Atelier · tokens inherited from support-chat.css · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, the original launcher had no relationship to the panel; fix: share ink, paper and hairlines */
+#ffSupportLauncherRoot { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 10000; }
+.ff-react-support-ready #ffSupportLauncher:not(.ffReactLauncher) { display: none !important; }
+#ffSupportReactLauncher.ffReactLauncher {
+  min-height: 48px; padding-inline: 16px; border: 1px solid var(--ff-support-accent); border-radius: 3px;
+  background: var(--ff-support-paper); color: var(--ff-support-ink); box-shadow: var(--ff-support-shadow);
+  font-family: var(--ff-support-font-body); transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  --hairline-plate: var(--ff-support-paper); --hairline-hi: var(--ff-support-ink); --hairline-edge: var(--ff-support-muted);
+  --hairline-mid: var(--ff-support-ink-soft); --hairline-lo: var(--ff-support-rule-strong); --hairline-stroke: 0.9;
+}
+#ffSupportReactLauncher.ffReactLauncher:hover {
+  background: var(--ff-support-ink); color: var(--ff-support-paper); --hairline-plate: var(--ff-support-ink);
+  --hairline-hi: var(--ff-support-paper); --hairline-edge: var(--ff-support-rule); --hairline-mid: var(--ff-support-paper-lit); --hairline-lo: var(--ff-support-muted);
+}
+#ffSupportReactLauncher.ffReactLauncher:focus-visible { outline: 2px solid var(--ff-support-focus); outline-offset: 3px; }
+#ffSupportReactLauncher.ffReactLauncher:active { transform: translateY(1px); }
+#ffSupportReactLauncher.ffReactLauncher:disabled { cursor: not-allowed; opacity: 0.55; }
+#ffSupportReactLauncher.ffReactLauncher[aria-busy="true"] { cursor: progress; }
+@media (max-width: 520px) { #ffSupportLauncherRoot { right: max(10px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { #ffSupportReactLauncher.ffReactLauncher { transition: none; } }
