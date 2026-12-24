@@ -12,6 +12,7 @@ function setCopy(){
  const notice=orders?.querySelector('.notice.info');if(notice)notice.innerHTML='<div class="notice-icon">i</div><div><strong>Live order data</strong><p>Only order lines linked to your approved products are shown. Payment and fulfilment status come from the authoritative order record.</p></div>';
  orders?.querySelectorAll('.metric-card small').forEach(x=>x.textContent='Live data');
  payments?.querySelector('.page-head p:last-child')&&(payments.querySelector('.page-head p:last-child').textContent='Settlement records from your verified seller finance profile.');
+ payments?.querySelectorAll('.metric-card small').forEach((el,i)=>{if(i<2)el.textContent='Live settlement data'});
  payments?.querySelector('.panel-head p')&&(payments.querySelector('.panel-head p').textContent='Authoritative settlement ledger.');
  returns?.querySelector('.page-head p:last-child')&&(returns.querySelector('.page-head p:last-child').textContent='Return and exchange requests linked to your seller-owned order items.');
  returns?.querySelectorAll('.metric-card small').forEach(x=>x.textContent='Live data');
