@@ -1,0 +1,18 @@
+[data-ff-app-nav], .ff-app-install { display: none; }
+@media (max-width: 700px) {
+  [data-ff-app-nav] {
+    position: fixed; inset: auto 0 0; z-index: 50;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    background: #fff; color: #26344a; border-top: 1px solid #dce2eb;
+    box-shadow: 0 -3px 16px #17243b14;
+  }
+  [data-ff-app-nav] a { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px; min-height: 48px; text-decoration: none; color: inherit; font: 600 11px/1.2 system-ui, sans-serif; }
+  [data-ff-app-nav] svg { width: 22px; height: 22px; }
+  [data-ff-app-nav] a[aria-current] { color: #184fa3; }
+  [data-ff-app-nav] a:focus-visible, .ff-app-install:focus-visible { outline: 2px solid #184fa3; outline-offset: -2px; }
+  body:has([data-ff-app-nav]) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .ff-app-install:not([hidden]) { display: block; margin: 12px auto; padding: 10px 16px; background: #17243b; color: white; border: 0; border-radius: 8px; font: 600 14px system-ui, sans-serif; }
+}
+@media (display-mode: standalone) { .ff-app-install { display: none !important; } }
+
