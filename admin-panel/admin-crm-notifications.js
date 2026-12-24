@@ -21,7 +21,7 @@
       snapshot=result.data||{};render();$('ffCrmNotifyMessage').textContent='Last refreshed '+date(snapshot.generated_at)+'. Read-only view; no messages were sent or retried.';
     }catch(e){$('ffCrmNotifyMessage').textContent=e.message||'Notification monitor unavailable.';for(const id of ['ffCrmEmailRows','ffCrmWhatsAppRows','ffCrmRecoveryRows'])$(id).textContent='Status unavailable.'}
   }
-  function countBox(label,c){c=c||{};return '<span><b>'+Number(c.total||0)+'</b>'+esc(label)+' total · '+Number(c.sent||0)+' sent · '+Number(c.pending||0)+' pending · '+Number(c.failed||0)+' failed</span>'}
+  function countBox(label,channel){const c=channel.counts||{},review=(channel.recent||[]).filter(r=>r.status==='pending_review').length;return '<span><b>'+Number(c.total||0)+'</b>'+esc(label)+' total · '+Number(c.sent||0)+' sent · '+Number(c.pending||0)+' pending · '+Number(c.failed||0)+' failed'+(review?' · '+review+' awaiting review in recent records':'')+'</span>'}
   function table(rows,channel){
     if(!rows?.length)return '<p>No notification records found.</p>';
     return '<table><thead><tr><th>Order / event</th><th>Status</th><th>Attempts / time</th></tr></thead><tbody>'+rows.slice(0,12).map(r=>{
@@ -32,7 +32,7 @@
   }
   function render(){
     const email=snapshot.email||{},wa=snapshot.whatsapp||{},recovery=snapshot.payment_recovery||{};
-    $('ffCrmNotifyStats').innerHTML=countBox('Zoho email',email.counts)+countBox('WhatsApp',wa.counts)+countBox('Payment recovery',recovery.counts);
+    $('ffCrmNotifyStats').innerHTML=countBox('Zoho email',email)+countBox('WhatsApp',wa)+countBox('Payment recovery',recovery);
     $('ffCrmEmailRows').innerHTML=table(email.recent,'email');
     $('ffCrmWhatsAppRows').innerHTML=table(wa.recent,'whatsapp');
     $('ffCrmRecoveryRows').innerHTML=table(recovery.recent,'recovery');
