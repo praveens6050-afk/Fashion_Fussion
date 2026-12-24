@@ -43,6 +43,24 @@
     }catch(e){notice('Inbox could not load. Verify migration, team role and provider webhook setup.');console.error('[CRM inbox]',e)}
     finally{loading=false}
   }
+  async function replyErrorMessage(error){
+    let code='';
+    try{
+      const response=error?.context;
+      if(response&&typeof response.clone==='function'){
+        const payload=await response.clone().json();
+        if(typeof payload?.error==='string')code=payload.error;
+      }
+    }catch{}
+    const messages={
+      WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H:'WhatsApp template required outside the 24-hour window.',
+      WHATSAPP_SENDER_NOT_CONFIGURED:'WhatsApp sender is not configured. Contact the CRM administrator.',
+      WHATSAPP_SEND_FAILED:'WhatsApp did not accept the reply. Check the provider before retrying.',
+      WHATSAPP_SEND_OUTCOME_UNCERTAIN:'WhatsApp delivery is uncertain. Check message history before retrying.',
+      WHATSAPP_SENT_INBOX_LOG_FAILED:'WhatsApp may have accepted the reply. Check message history before retrying.'
+    };
+    return messages[code]||code||error?.message||'Reply endpoint unavailable';
+  }
   async function sendReply(id){
     if(sending)return;
     const box=$('crmInboxReplyBody'),button=$('crmInboxSend'),body=String(box?.value||'').trim();
@@ -53,7 +71,7 @@
     sending=true;if(button){button.disabled=true;button.textContent='Sending…'}
     try{
       const {data,error}=await db.functions.invoke('crm-send-reply',{body:{conversation_id:id,request_id:crypto.randomUUID(),body,mode:'reply'}});
-      if(error)throw new Error(error.message||'Reply endpoint unavailable');
+      if(error)throw new Error(await replyErrorMessage(error));
       if(data?.error)throw new Error(data.error==='WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H'?'WhatsApp template required outside the 24-hour window.':data.error);
       if(!data?.ok)throw new Error('Provider did not confirm the message.');
       if(box)box.value='';
