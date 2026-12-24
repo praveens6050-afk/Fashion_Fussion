@@ -37,7 +37,9 @@
         const syncNote=syncResult?(' Zoho: '+syncResult.imported+' new email(s) imported.') : '';
         notice('Inbox refreshed at '+new Date().toLocaleTimeString()+'.'+syncNote+' Reply availability is checked for each message.');
       }
-      if(selected)await openThread(selected,true);
+      // Preserve an in-progress reply when the inbox refreshes in the background.
+      const replyBox=$('crmInboxReplyBody');
+      if(selected&&(!replyBox||(!replyBox.value&&document.activeElement!==replyBox)))await openThread(selected,true);
     }catch(e){notice('Inbox could not load. Verify migration, team role and provider webhook setup.');console.error('[CRM inbox]',e)}
     finally{loading=false}
   }
@@ -111,9 +113,10 @@
     selected=id;const c=conversations.find(x=>x.id===id);if(!c)return;
     renderList();$('crmInboxThread').innerHTML='<h3>'+esc(c.contact_name||c.contact_email||c.contact_phone||'Unknown contact')+'</h3><p>Loading message history…</p>';
     try{
-      const{data,error}=await db.from('crm_inbox_messages').select('id,direction,sender_label,body,received_at,delivery_status,provider_message_id,metadata').eq('conversation_id',id).order('received_at',{ascending:true}).limit(100);
+      const{data,error}=await db.from('crm_inbox_messages').select('id,direction,sender_label,body,received_at,delivery_status,provider_message_id,metadata').eq('conversation_id',id).order('received_at',{ascending:false}).limit(100);
       if(error)throw error;
-      const messages=data||[];
+      if(selected!==id)return;
+      const messages=(data||[]).slice().reverse();
       // The server validates CRM role, department access, provider setup, and the WhatsApp service window before contacting a provider.
       const canReply=true;
       const expired=c.provider==='whatsapp'&&Date.now()-Date.parse(c.last_inbound_at||c.received_at)>24*60*60*1000;
