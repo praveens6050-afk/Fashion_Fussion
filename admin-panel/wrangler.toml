@@ -2,3 +2,8 @@ name = "fashion-fussion-admin"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-09-22"
 compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "SHIPROCKET_AUTH_LOCK"
+class_name = "ShiprocketAuth"
+script_name = "fashion-fussion-shiprocket-auth"

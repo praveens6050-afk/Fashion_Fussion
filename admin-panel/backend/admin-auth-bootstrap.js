@@ -127,15 +127,18 @@ function installAdminAuth() {
   return lib;
 }
 
+function getRequestEnv() { return requestContext.getStore()?.env || {}; }
+
 async function withAdminRequest(req, fn) {
   normalizeSupabaseEnv();
   const token = accessToken(req);
   installAdminAuth();
-  return requestContext.run({ token }, fn);
+  return requestContext.run({ token, env: req?.env || {} }, fn);
 }
 
 module.exports = installAdminAuth;
 module.exports.withAdminRequest = withAdminRequest;
+module.exports.getRequestEnv = getRequestEnv;
 module.exports.accessToken = accessToken;
 module.exports.headersForToken = headersForToken;
 module.exports.PROJECT_URL = PROJECT_URL;

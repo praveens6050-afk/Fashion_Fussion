@@ -11,7 +11,7 @@ function headersObject(headers) {
   return out;
 }
 
-async function createNodeRequest(request) {
+async function createNodeRequest(request, env) {
   const url = new URL(request.url);
   const raw = Buffer.from(await request.arrayBuffer());
   let parsedBody;
@@ -29,6 +29,7 @@ async function createNodeRequest(request) {
     headers: headersObject(request.headers),
     query: Object.fromEntries(url.searchParams.entries()),
     body: parsedBody,
+    env,
     on(event, callback) {
       if (listeners[event]) listeners[event].push(callback);
       if (event === 'end' && !scheduled) {
@@ -87,7 +88,7 @@ function createNodeResponse() {
 }
 
 export async function runNodeHandler(handler, context) {
-  const req = await createNodeRequest(context.request);
+  const req = await createNodeRequest(context.request, context.env);
   const res = createNodeResponse();
   const result = await handler(req, res);
   if (result instanceof Response) return result;
