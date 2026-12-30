@@ -97,6 +97,19 @@
         finally{await worker.terminate();}
         return;
       }
+      if(mime.startsWith('image/')){
+        const host=button.closest('.crm-wa-attachment');
+        if(!host||!host.isConnected)return;
+        host.querySelector('.crm-inline-image')?.remove();
+        const image=document.createElement('img');
+        image.className='crm-inline-image';image.alt=filename||'WhatsApp image';
+        image.style.cssText='display:block;max-width:100%;max-height:360px;object-fit:contain;margin:10px 0;border-radius:8px';
+        const imageUrl=URL.createObjectURL(blob);
+        image.onload=()=>URL.revokeObjectURL(imageUrl);
+        image.onerror=()=>URL.revokeObjectURL(imageUrl);
+        image.src=imageUrl;host.appendChild(image);
+        notice('Image preview loaded.');return;
+      }
       const url=URL.createObjectURL(blob);
       if(mime.startsWith('image/')||mime==='application/pdf'){
         const opened=window.open(url,'_blank','noopener,noreferrer');
@@ -125,7 +138,7 @@
         const mime=String(a?.mime_type||'');
         const image=supported&&mime.startsWith('image/');
         const attrs=' data-message-id="'+esc(m.provider_message_id)+'" data-attachment-id="'+esc(a?.attachment_id||'')+'" data-mime="'+esc(mime)+'" data-name="'+esc(a?.filename||'attachment')+'"';
-        return '<div class="crm-wa-attachment" style="margin:10px 0;padding:10px;border:1px solid #d0d5dd;border-radius:8px"><strong>'+esc(a?.filename||mime||'Attachment')+'</strong><p>'+esc(mime||'Unknown type')+' · '+(supported?'Available securely':'Unsupported file type')+'</p>'+(supported?'<button type="button" class="crm-wa-attachment-open"'+attrs+'>Open / read attachment</button>'+(image?'<button type="button" class="crm-wa-attachment-open" data-action="ocr"'+attrs+'>Read image text</button>':''):'')+'</div>';
+        return '<div class="crm-wa-attachment" style="margin:10px 0;padding:10px;border:1px solid #d0d5dd;border-radius:8px"><strong>'+esc(a?.filename||mime||'Attachment')+'</strong><p>'+esc(mime||'Unknown type')+' · '+(supported?'Available securely':'Unsupported file type')+'</p>'+(supported?'<button type="button" class="crm-wa-attachment-open"'+attrs+'>'+(image?'Preview image':'Open / read attachment')+'</button>'+(image?'<button type="button" class="crm-wa-attachment-open" data-action="ocr"'+attrs+'>Read image text</button>':''):'')+'</div>';
       };
       const attachmentMarkup=m=>{const wa=m?.metadata?.whatsapp_attachment;if(wa?.media_id)return renderAttachment(m,{...wa,attachment_id:''});const email=Array.isArray(m?.metadata?.zoho_attachments)?m.metadata.zoho_attachments:[];return email.length?'<div class="crm-email-attachments"><strong>Email attachment(s)</strong>'+email.slice(0,10).map(a=>renderAttachment(m,a)).join('')+'</div>':'';};
       const history=messages.map(m=>'<article class="crm-inbox-message '+esc(m.direction)+'"><small>'+esc(m.sender_label||m.direction)+' · '+esc(fmt(m.received_at))+' · '+esc(m.delivery_status||'received')+'</small><p>'+esc(m.body).replace(/\n/g,'<br>')+'</p>'+attachmentMarkup(m)+'</article>').join('');

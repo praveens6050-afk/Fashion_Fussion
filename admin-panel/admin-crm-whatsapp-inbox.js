@@ -158,6 +158,19 @@
         finally{await worker.terminate();}
         return;
       }
+      if(mime.startsWith('image/')){
+        const host=button.closest('.ff-wa-attachment');
+        if(!host||!host.isConnected)return;
+        host.querySelector('.crm-inline-image')?.remove();
+        const image=document.createElement('img');
+        image.className='crm-inline-image';image.alt=filename||'WhatsApp image';
+        image.style.cssText='display:block;max-width:100%;max-height:360px;object-fit:contain;margin:10px 0;border-radius:8px';
+        const imageUrl=URL.createObjectURL(blob);
+        image.onload=()=>URL.revokeObjectURL(imageUrl);
+        image.onerror=()=>URL.revokeObjectURL(imageUrl);
+        image.src=imageUrl;host.appendChild(image);
+        status.textContent='Image preview loaded.';return;
+      }
       const objectUrl=URL.createObjectURL(blob);
       if(mime.startsWith('image/')||mime==='application/pdf'){
         const opened=window.open(objectUrl,'_blank','noopener,noreferrer');
@@ -188,7 +201,7 @@
     const supported=attachment.supported===true&&!!mime;
     const attrs=' data-message-id="'+esc(message.provider_message_id||'')+'" data-mime="'+esc(mime)+'" data-name="'+esc(attachment.filename||'whatsapp-attachment')+'"';
     const image=supported&&mime.startsWith('image/');
-    return '<div class="ff-wa-attachment" style="margin:10px 0;padding:10px;border:1px solid #d0d5dd;border-radius:8px"><strong>Attachment: '+esc(attachment.filename||mime||'WhatsApp file')+'</strong><p>'+esc(mime||'Unknown MIME type')+' · '+(supported?'Available securely':'Unsupported file type')+'</p>'+(supported?'<button type="button" class="ff-wa-attachment-open"'+attrs+'>Open / read attachment</button>'+(image?'<button type="button" class="ff-wa-attachment-open" data-action="ocr"'+attrs+'>Read image text / OTP</button>':''):'')+'</div>';
+    return '<div class="ff-wa-attachment" style="margin:10px 0;padding:10px;border:1px solid #d0d5dd;border-radius:8px"><strong>Attachment: '+esc(attachment.filename||mime||'WhatsApp file')+'</strong><p>'+esc(mime||'Unknown MIME type')+' · '+(supported?'Available securely':'Unsupported file type')+'</p>'+(supported?'<button type="button" class="ff-wa-attachment-open"'+attrs+'>'+(image?'Preview image':'Open / read attachment')+'</button>'+(image?'<button type="button" class="ff-wa-attachment-open" data-action="ocr"'+attrs+'>Read image text / OTP</button>':''):'')+'</div>';
   }
   async function loadSelectedMessages(id){
     const host=$('ffWaSelectedMessage');host.textContent='Loading message history…';
