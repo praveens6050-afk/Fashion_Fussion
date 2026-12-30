@@ -171,3 +171,24 @@ body { overflow-x: clip; }
   #ffSupportPanel .ffBtn,
   #ffSupportPanel .ffTicketCard { transition: none; }
 }
+
+/* Keep support above the mobile shopping navigation. */
+@media (max-width: 700px) {
+  body:has([data-ff-app-nav]) #ffSupportLauncherRoot,
+  body:has([data-ff-app-nav]) #ffSupportLauncher {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+    right: max(12px, env(safe-area-inset-right, 0px)) !important;
+  }
+  body:has([data-ff-app-nav]) #ffSupportReactLauncher {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  body:has([data-ff-app-nav]) #ffSupportPanel {
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    width: calc(100% - 16px) !important;
+    height: min(70dvh, calc(100dvh - 142px - env(safe-area-inset-bottom, 0px))) !important;
+    max-height: calc(100dvh - 142px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+  }
+}
