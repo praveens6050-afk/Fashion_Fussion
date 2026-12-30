@@ -15,10 +15,10 @@ insert into public.storefront_advertisements(title,target_path,is_active,starts_
  ('Studio test scheduled','search.html',true,now()+interval '1 day',null),
  ('Studio test expired','search.html',true,null,now()-interval '1 day');
 set local role anon;
-do $ begin
+do $$ begin
   perform set_config('studio.test_count',(select count(*)::text from public.storefront_advertisements where title like 'Studio test %'),true);
   perform set_config('studio.test_published',(select count(*)::text from public.storefront_advertisements where title='Studio test published'),true);
-end $;
+end $$;
 reset role;
 select is(current_setting('studio.test_count')::bigint,1::bigint,'Guests see only currently published advertisements');
 select is(current_setting('studio.test_published')::bigint,1::bigint,'Published advertisement is visible');
