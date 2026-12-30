@@ -123,7 +123,11 @@ async function transformHtmlTree(dir) {
       let transformed = localizeSupabase(injectCanonicalHostGuard(original));
       if (/<script\b[^>]*\bsrc=["']\/?customer-app\.js(?:\?[^"']*)?["'][^>]*>/i.test(transformed)) {
         transformed = transformed.replace(/(\bsrc=["'])(\/?customer-app\.js)(?:\?[^"']*)?(["'])/gi, '$1$2?v=3$3');
-        transformed = transformed.replace('</head>', '  <link rel="stylesheet" href="/mobile-navigation.css?v=3" data-ff-mobile-nav-style>\n</head>');
+        if (full === path.join(dist, 'index.html')) {
+          transformed = transformed.replace('href="homepage-footer.css?v=1"', 'href="homepage-footer.css?v=1&amp;nav=3" data-ff-mobile-nav-style');
+        } else {
+          transformed = transformed.replace('</head>', '  <link rel="stylesheet" href="/mobile-navigation.css?v=3" data-ff-mobile-nav-style>\n</head>');
+        }
       }
       if (full === path.join(dist, 'index.html')) {
         transformed = transformed.replace(/^\s*<link rel="stylesheet" href="\/(?:customer-app\.css|storefront-studio\.css\?v=2)">\s*$/gm, '');
@@ -150,7 +154,8 @@ const footerPath = path.join(dist, 'homepage-footer.css');
 await writeFile(footerPath, [
   await readFile(footerPath, 'utf8'),
   await readFile(path.join(root, 'customer-app.css'), 'utf8'),
-  await readFile(path.join(root, 'storefront-studio.css'), 'utf8')
+  await readFile(path.join(root, 'storefront-studio.css'), 'utf8'),
+  await readFile(path.join(root, 'mobile-navigation.css'), 'utf8')
 ].join('\n\n'), 'utf8');
 await copySupabaseVendor();
 await buildHomepageBundles();
