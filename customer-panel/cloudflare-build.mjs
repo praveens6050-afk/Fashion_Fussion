@@ -120,7 +120,10 @@ async function transformHtmlTree(dir) {
     if (entry.isDirectory()) await transformHtmlTree(full);
     else if (entry.isFile() && entry.name.endsWith('.html')) {
       const original = await readFile(full, 'utf8');
-      const transformed = localizeSupabase(injectCanonicalHostGuard(original));
+      let transformed = localizeSupabase(injectCanonicalHostGuard(original));
+      if (full === path.join(dist, 'index.html')) {
+        transformed = transformed.replace(/^\s*<link rel="stylesheet" href="\/(?:customer-app\.css|storefront-studio\.css\?v=2)">\s*$/gm, '');
+      }
       if (transformed !== original) await writeFile(full, transformed, 'utf8');
     }
   }
@@ -138,6 +141,13 @@ async function writeReleaseMetadata() {
 
 await rm(dist, { recursive: true, force: true });
 await copyTree(root, dist);
+// Keep the homepage within its stylesheet request budget while preserving cascade order.
+const footerPath = path.join(dist, 'homepage-footer.css');
+await writeFile(footerPath, [
+  await readFile(footerPath, 'utf8'),
+  await readFile(path.join(root, 'customer-app.css'), 'utf8'),
+  await readFile(path.join(root, 'storefront-studio.css'), 'utf8')
+].join('\n\n'), 'utf8');
 await copySupabaseVendor();
 await buildHomepageBundles();
 await transformHtmlTree(dist);
