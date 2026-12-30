@@ -5,7 +5,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const crmSyncStartAtMs = Date.parse("2026-11-03T00:00:00+05:30");
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, "0")).join("");
-async function hmac(secret: string, body: Uint8Array) {
+async function hmac(secret: string, body: ArrayBuffer) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, body));
 }
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return json({ error: "Webhook is not configured" }, 503);
-  const bytes = new Uint8Array(await req.arrayBuffer());
+  const bytes = await req.arrayBuffer();
   const raw = new TextDecoder().decode(bytes);
   if (bytes.byteLength > 1_000_000) return json({ error: "Payload too large" }, 413);
   let payload: any;
