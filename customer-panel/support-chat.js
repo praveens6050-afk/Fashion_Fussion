@@ -16,6 +16,6 @@ if(page==='index.html'&&!document.querySelector('link[data-homepage-desktop-prem
 if(['index.html','account.html','quote-checkout.html'].includes(page)&&!document.querySelector('script[data-registration-trust],script[data-business-registration-trust]')){
   addScript('business-registration-trust.js?v=3','data-registration-trust');
 }
-addScript('support-widget.js?v=2','data-support-widget');
+addScript('support-widget.js?v=3','data-support-widget');
 addScript('support-chat-core.js?v=18','data-support-chat-core');
 })();
