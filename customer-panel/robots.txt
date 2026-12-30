@@ -34,7 +34,9 @@ Disallow: /order-confirmation.html
 Disallow: /order-details
 Disallow: /order-details.html
 Disallow: /order-status
+Disallow: /order-status.html
 Disallow: /order-tracking
+Disallow: /order-tracking.html
 
 User-agent: OAI-SearchBot
 User-agent: Claude-SearchBot
@@ -76,7 +78,9 @@ Disallow: /order-confirmation.html
 Disallow: /order-details
 Disallow: /order-details.html
 Disallow: /order-status
+Disallow: /order-status.html
 Disallow: /order-tracking
+Disallow: /order-tracking.html
 
 User-agent: GPTBot
 User-agent: ClaudeBot
