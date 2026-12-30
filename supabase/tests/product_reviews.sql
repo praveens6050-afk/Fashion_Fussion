@@ -1,0 +1,12 @@
+begin;
+select plan(8);
+select ok((select relrowsecurity from pg_class where oid='public.product_reviews'::regclass),'Reviews use RLS');
+select ok(not has_column_privilege('anon','public.product_reviews','user_id','SELECT'),'Public cannot read reviewer identities');
+select ok(not has_column_privilege('authenticated','public.product_reviews','user_id','SELECT'),'Customers cannot read reviewer identities');
+select ok(not has_column_privilege('authenticated','public.product_reviews','status','INSERT'),'Customers cannot choose approval status');
+select ok(not has_table_privilege('anon','public.product_reviews','INSERT'),'Guests cannot submit reviews');
+select ok(has_column_privilege('authenticated','public.product_reviews','rating','INSERT'),'Signed-in customers can submit ratings');
+select ok(not has_column_privilege('authenticated','public.product_reviews','review_text','UPDATE'),'Customers cannot edit published reviews directly');
+select ok((select reloptions @> array['security_invoker=true'] from pg_class where oid='public.product_review_summary'::regclass),'Review summary respects RLS');
+select * from finish();
+rollback;
