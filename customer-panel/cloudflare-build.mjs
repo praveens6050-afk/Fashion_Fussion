@@ -121,6 +121,8 @@ async function transformHtmlTree(dir) {
     else if (entry.isFile() && entry.name.endsWith('.html')) {
       const original = await readFile(full, 'utf8');
       let transformed = localizeSupabase(injectCanonicalHostGuard(original));
+      transformed = transformed.replace(/(\bsrc=["'])(\/?pwa-register\.js)(?:\?[^"']*)?(["'])/gi, '$1$2?v=2$3');
+      transformed = transformed.replace(/(\bsrc=["'])(\/?supabase-config\.js)(?:\?[^"']*)?(["'])/gi, '$1$2?v=20261230-prod3$3');
       if (/<script\b[^>]*\bsrc=["']\/?customer-app\.js(?:\?[^"']*)?["'][^>]*>/i.test(transformed)) {
         transformed = transformed.replace(/(\bsrc=["'])(\/?customer-app\.js)(?:\?[^"']*)?(["'])/gi, '$1$2?v=3$3');
         if (full === path.join(dist, 'index.html')) {
