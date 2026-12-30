@@ -2,11 +2,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,x-hub-signature-256,x-ff-inbox-signature", "Access-Control-Allow-Methods": "GET,POST,OPTIONS" };
+const crmSyncStartAtMs = Date.parse("2026-11-03T00:00:00+05:30");
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, "0")).join("");
-async function hmac(secret: string, body: string) {
+async function hmac(secret: string, body: Uint8Array) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body)));
+  return hex(await crypto.subtle.sign("HMAC", key, body));
 }
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
@@ -24,6 +25,9 @@ function getMessageBody(m: any): string {
   return "";
 }
 function routeForBusinessNumber(id: string) {
+  if (id && id === Deno.env.get("WHATSAPP_SELLER_PHONE_NUMBER_ID")) return "seller_support";
+  if (id && id === Deno.env.get("WHATSAPP_ORDERS_PHONE_NUMBER_ID")) return "orders";
+  if (id && id === Deno.env.get("WHATSAPP_SUPPORT_PHONE_NUMBER_ID")) return "customer_support";
   if (id && id === Deno.env.get("WHATSAPP_SALES_PHONE_NUMBER_ID")) return "sales";
   if (id && id === Deno.env.get("WHATSAPP_MARKETING_PHONE_NUMBER_ID")) return "marketing";
   return "support"; // seller/customer is resolved securely by the database from verified sender phone
@@ -44,8 +48,9 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return json({ error: "Webhook is not configured" }, 503);
-  const raw = await req.text();
-  if (raw.length > 1_000_000) return json({ error: "Payload too large" }, 413);
+  const bytes = new Uint8Array(await req.arrayBuffer());
+  const raw = new TextDecoder().decode(bytes);
+  if (bytes.byteLength > 1_000_000) return json({ error: "Payload too large" }, 413);
   let payload: any;
   try { payload = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
   const isWhatsApp = Array.isArray(payload?.entry);
@@ -60,7 +65,7 @@ Deno.serve(async (req) => {
       console.warn("[CRM WhatsApp webhook] rejected: SIGNATURE_HEADER_MISSING");
       return json({ error: "WhatsApp signature configuration missing" }, 401);
     }
-    const expected = "sha256=" + await hmac(secret, raw);
+    const expected = "sha256=" + await hmac(secret, bytes);
     if (!safeEqual(signature, expected)) {
       console.warn("[CRM WhatsApp webhook] rejected: SIGNATURE_MISMATCH");
       return json({ error: "Invalid WhatsApp signature" }, 401);
@@ -68,7 +73,7 @@ Deno.serve(async (req) => {
   } else {
     const secret = Deno.env.get("CRM_EMAIL_WEBHOOK_SECRET");
     const signature = (req.headers.get("x-ff-inbox-signature") || "").replace(/^sha256=/, "");
-    if (!secret || !signature || !safeEqual(signature, await hmac(secret, raw))) return json({ error: "Invalid email webhook signature" }, 401);
+    if (!secret || !signature || !safeEqual(signature, await hmac(secret, bytes))) return json({ error: "Invalid email webhook signature" }, 401);
   }
   const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   let stored = 0;
@@ -116,6 +121,8 @@ Deno.serve(async (req) => {
         }
         const contacts = new Map((value.contacts || []).map((c: any) => [String(c.wa_id || ""), c]));
         for (const m of value.messages || []) {
+          const messageTimeMs = Number(m.timestamp) * 1000;
+          if (!Number.isFinite(messageTimeMs) || messageTimeMs < crmSyncStartAtMs) continue;
           const sender = String(m.from || "");
           const contact: any = contacts.get(sender) || {};
           const body = getMessageBody(m).slice(0, 10000);
@@ -132,6 +139,7 @@ Deno.serve(async (req) => {
           const safeFilename = rawFilename.replace(/[\\/\0-\x1f\x7f]/g, "_").slice(0, 180);
           const metadata: Record<string, unknown> = {
             message_type: m.type || "unknown",
+            meta_timestamp: String(m.timestamp),
             business_phone_number_id: businessId,
             display_phone_number: value.metadata?.display_phone_number || null
           };
@@ -144,7 +152,7 @@ Deno.serve(async (req) => {
             supported: supportedMime.has(rawMime),
             status: supportedMime.has(rawMime) ? "available" : "unsupported_type"
           };
-          if (route === "sales" || route === "marketing") metadata.route_department = route;
+          if (["sales","marketing","seller_support","orders","customer_support"].includes(route) && (route !== "customer_support" || businessId === Deno.env.get("WHATSAPP_SUPPORT_PHONE_NUMBER_ID"))) metadata.route_department = route;
           const { error } = await db.rpc("crm_ingest_inbound_message", {
             p_provider: "whatsapp", p_provider_message_id: String(m.id), p_sender_phone: sender,
             p_sender_email: null, p_sender_name: String(contact.profile?.name || ""),
@@ -160,6 +168,9 @@ Deno.serve(async (req) => {
       // { messages: [{ id, from_email, from_name, from_phone, to, subject, text, thread_id }] }.
       const messages = Array.isArray(payload.messages) ? payload.messages : [payload];
       for (const m of messages) {
+        // Ignore replayed historical messages; the CRM sync starts at the approved local cutoff.
+        const receivedAtMs = Date.parse(String(m.receivedAt || m.received_at || ""));
+        if (!Number.isFinite(receivedAtMs) || receivedAtMs < crmSyncStartAtMs) continue;
         // Accept the documented normalized Zoho bridge payload and common provider aliases.
         const id = String(m.id || m.message_id || m.externalMessageId || m.external_message_id || "");
         const body = String(m.text || m.body || m.text_body || m.textBody || "");
