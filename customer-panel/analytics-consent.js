@@ -21,6 +21,7 @@
     script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NKCN72KJ';
     document.head.appendChild(script);
   }
+  window.addEventListener('storage',event=>{ if(event.key===key || event.key===null) location.reload(); });
   if(choice === 'granted') loadAnalytics();
   function init(){
     const css = document.createElement('link');
