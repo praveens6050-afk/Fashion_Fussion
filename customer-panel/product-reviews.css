@@ -1,0 +1,15 @@
+.ff-product-reviews{margin:28px 0 48px;padding:clamp(18px,3vw,32px);background:#fffaf5;border:1px solid #e5d7c8;border-radius:18px;color:#30232b}
+.ff-product-reviews[hidden],.ff-product-reviews [hidden]{display:none!important}
+.ff-product-reviews h2,.ff-product-reviews h3{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em;margin:0 0 10px}
+.ff-product-reviews h2{font-size:clamp(26px,3vw,38px)}
+.ff-product-reviews p{line-height:1.55}
+.ff-review-summary{color:#654055;font-weight:700}
+.ff-review-form{display:grid;gap:10px;max-width:560px;margin:18px 0}
+.ff-review-form label{font-weight:700;font-size:14px}
+.ff-review-form select,.ff-review-form textarea{width:100%;padding:12px;border:1px solid #d8c9bb;border-radius:9px;background:#fff;color:#30232b;font:inherit}
+.ff-review-form button,.ff-review-login,.ff-review-more{justify-self:start;border:0;border-radius:999px;padding:11px 18px;background:#452238;color:#fff;font-weight:700;cursor:pointer;display:inline-block}
+.ff-review-item{border-top:1px solid #e5d7c8;padding:15px 0;overflow-wrap:anywhere}
+.ff-review-item p{white-space:pre-wrap;margin:5px 0}
+.ff-review-item small{color:#6d5965}
+.ff-review-jump{display:inline-block;color:#69415a;text-decoration:underline;font-size:14px;font-weight:700;margin:8px 0}
+.ff-product-reviews :focus-visible,.ff-review-jump:focus-visible{outline:3px solid #b9813b;outline-offset:3px}
