@@ -1,7 +1,12 @@
 (function () {
   'use strict';
   var navStyles = document.querySelector('link[data-ff-mobile-nav-style]');
-  if (navStyles && !navStyles.sheet) return;
+  if (navStyles && !navStyles.sheet) {
+    navStyles.addEventListener('load', start, {once:true});
+  } else {
+    start();
+  }
+  function start() {
   if (window.top !== window.self || document.querySelector('[data-ff-app-nav]')) return;
   if (/^\/(checkout|quote-checkout|order-confirmation)(\.html)?\/?$/.test(location.pathname)) return;
   var pages = [
@@ -49,5 +54,5 @@
     await event.prompt();
   });
   window.addEventListener('appinstalled', function () { promptEvent = null; install.hidden = true; });
+  }
 })();
-
