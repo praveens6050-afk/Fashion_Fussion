@@ -430,6 +430,10 @@
       return 'This conversation already has a send attempt that needs review. Check the inbox before sending again.';
     if(code==='SEND_ATTEMPT_CLAIM_FAILED'||code==='SEND_ATTEMPT_LOOKUP_FAILED')
       return 'CRM could not confirm the send lock. No WhatsApp message was sent; wait briefly and retry.';
+    if(code==='WHATSAPP_ACCESS_TOKEN_INVALID'||code==='WHATSAPP_PERMISSION_DENIED'||code==='WHATSAPP_SENDER_NOT_CONFIGURED')
+      return 'WhatsApp sender credentials or permissions need administrator review. No message was accepted.';
+    if(code==='WHATSAPP_RATE_LIMITED')
+      return 'WhatsApp rate limited the request. Wait before retrying.';
     if(code==='WHATSAPP_SEND_FAILED')
       return 'WhatsApp rejected the send request. No message was accepted; correct the issue and retry.';
     if(code==='WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H')
@@ -465,7 +469,7 @@
       await load();
     }catch(e){
       const status=Number(e?.context?.status||e?.status||0),details=await whatsappErrorDetails(e),code=String(details.error||(/^[A-Z0-9_]+$/.test(String(e?.message||''))?e.message:''));
-      if([400,403,404,422].includes(status)||['WHATSAPP_SEND_FAILED','WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H','SEND_ATTEMPT_CLAIM_FAILED','SEND_ATTEMPT_LOOKUP_FAILED'].includes(code)){pendingWhatsappRequest=null;pendingWhatsappBody='';}
+      if([400,403,404,422].includes(status)||['WHATSAPP_SEND_FAILED','WHATSAPP_ACCESS_TOKEN_INVALID','WHATSAPP_PERMISSION_DENIED','WHATSAPP_SENDER_NOT_CONFIGURED','WHATSAPP_RATE_LIMITED','WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H','SEND_ATTEMPT_CLAIM_FAILED','SEND_ATTEMPT_LOOKUP_FAILED'].includes(code)){pendingWhatsappRequest=null;pendingWhatsappBody='';}
       if(['WHATSAPP_SEND_OUTCOME_UNCERTAIN','WHATSAPP_SENT_INBOX_LOG_FAILED','SEND_ALREADY_ATTEMPTED'].includes(code))pendingWhatsappBody='\u0000';
       $('ffWaInboxStatus').textContent=whatsappErrorMessage(code,e.message||'WhatsApp reply was not confirmed.')+(code==='WHATSAPP_SEND_OUTCOME_UNCERTAIN'||code==='WHATSAPP_SENT_INBOX_LOG_FAILED'||code==='SEND_ALREADY_ATTEMPTED'?'':' Check message history before retrying.');
     }finally{
