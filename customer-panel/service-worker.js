@@ -1,6 +1,6 @@
 'use strict';
-const CACHE_NAME='fashion-fussion-shell-v1';
-const SHELL=['./offline.html','./app-icon.svg','./app-icon-maskable.svg'];
+const CACHE_NAME='fashion-fussion-shell-v2';
+const SHELL=["./offline.html","./app-icon-192.png","./app-icon-512.png","./app-icon-maskable-512.png"];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
