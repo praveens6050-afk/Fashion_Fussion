@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  var navStyles = document.querySelector('link[data-ff-mobile-nav-style]');
+  if (navStyles && !navStyles.sheet) return;
   if (window.top !== window.self || document.querySelector('[data-ff-app-nav]')) return;
   if (/^\/(checkout|quote-checkout|order-confirmation)(\.html)?\/?$/.test(location.pathname)) return;
   var pages = [
@@ -23,7 +25,7 @@
     var link = document.createElement('a');
     link.href = page[1];
     if (current === page[1].split('#')[0] || (page[0] === 'Browse' && /\/(product|search)(\.html)?$/.test(current))) link.setAttribute('aria-current', 'page');
-    link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[page[2]] + '</svg><span>' + page[0] + '</span>';
+    link.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[page[2]] + '</svg><span>' + page[0] + '</span>';
     nav.appendChild(link);
   });
   document.body.appendChild(nav);
