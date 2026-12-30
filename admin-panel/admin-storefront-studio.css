@@ -1,0 +1,13 @@
+.ff-studio-admin{margin:20px 0;border:1px solid #e4d8c9;border-radius:16px;background:#fffaf4;color:#32232d;padding:22px;box-shadow:0 8px 24px #3b24320d}
+.ff-studio-admin h2,.ff-studio-admin h3{font-family:Georgia,serif;font-weight:500;letter-spacing:-.03em;margin:0 0 12px}
+.ff-studio-admin p{line-height:1.5}
+.ff-studio-admin form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.ff-studio-admin label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.ff-studio-admin input,.ff-studio-admin textarea,.ff-studio-admin select{width:100%;min-width:0;border:1px solid #d9cbbf;border-radius:8px;background:#fff;color:#32232d;padding:10px;font:inherit}
+.ff-studio-admin .wide{grid-column:1/-1}
+.ff-studio-admin .studio-row{border-top:1px solid #e5d9ce;padding:13px 0;display:flex;justify-content:space-between;gap:12px;align-items:start;overflow-wrap:anywhere}
+.ff-studio-admin .studio-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ff-studio-admin button{cursor:pointer;border:1px solid #d3bda9;border-radius:8px;background:#fff;color:#392333;padding:9px 13px;font-weight:600}
+.ff-studio-admin button[type=submit]{background:#392333;color:#fff;border-color:#392333;justify-self:start}
+.ff-studio-admin button:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){.ff-studio-admin form{grid-template-columns:1fr}.ff-studio-admin .studio-row{flex-direction:column}}
