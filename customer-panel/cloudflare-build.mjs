@@ -121,6 +121,10 @@ async function transformHtmlTree(dir) {
     else if (entry.isFile() && entry.name.endsWith('.html')) {
       const original = await readFile(full, 'utf8');
       let transformed = localizeSupabase(injectCanonicalHostGuard(original));
+      if (/<script\b[^>]*\bsrc=["']\/?customer-app\.js(?:\?[^"']*)?["'][^>]*>/i.test(transformed)) {
+        transformed = transformed.replace(/(\bsrc=["'])(\/?customer-app\.js)(?:\?[^"']*)?(["'])/gi, '$1$2?v=3$3');
+        transformed = transformed.replace('</head>', '  <link rel="stylesheet" href="/mobile-navigation.css?v=3" data-ff-mobile-nav-style>\n</head>');
+      }
       if (full === path.join(dist, 'index.html')) {
         transformed = transformed.replace(/^\s*<link rel="stylesheet" href="\/(?:customer-app\.css|storefront-studio\.css\?v=2)">\s*$/gm, '');
       }
