@@ -1,0 +1,10 @@
+.ff-analytics-dialog{box-sizing:border-box;width:min(440px,calc(100% - 32px));border:1px solid #d6c6a8;border-radius:18px;padding:24px;background:#fffaf1;color:#241e16;box-shadow:0 12px 45px #0003;font:16px/1.5 system-ui,sans-serif}
+.ff-analytics-dialog::backdrop{background:#17130d66}
+.ff-analytics-dialog h2{margin:0 0 10px;font-size:22px}
+.ff-analytics-dialog p{margin:10px 0}
+.ff-analytics-dialog a{color:#684719;text-decoration:underline}
+.ff-analytics-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ff-analytics-actions button,.ff-analytics-settings{font:inherit;cursor:pointer}
+.ff-analytics-actions button{border:1px solid #856334;border-radius:9px;padding:10px 16px;background:transparent;color:#392b17}
+.ff-analytics-actions button[data-choice="granted"]{background:#392b17;color:white}
+.ff-analytics-settings{background:none;border:0;color:inherit;text-decoration:underline;padding:8px}
