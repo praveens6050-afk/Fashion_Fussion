@@ -15,9 +15,13 @@ insert into public.storefront_advertisements(title,target_path,is_active,starts_
  ('Studio test scheduled','search.html',true,now()+interval '1 day',null),
  ('Studio test expired','search.html',true,null,now()-interval '1 day');
 set local role anon;
-select is((select count(*) from public.storefront_advertisements where title like 'Studio test %'),1::bigint,'Guests see only currently published advertisements');
-select is((select count(*) from public.storefront_advertisements where title='Studio test published'),1::bigint,'Published advertisement is visible');
+do $ begin
+  perform set_config('studio.test_count',(select count(*)::text from public.storefront_advertisements where title like 'Studio test %'),true);
+  perform set_config('studio.test_published',(select count(*)::text from public.storefront_advertisements where title='Studio test published'),true);
+end $;
 reset role;
+select is(current_setting('studio.test_count')::bigint,1::bigint,'Guests see only currently published advertisements');
+select is(current_setting('studio.test_published')::bigint,1::bigint,'Published advertisement is visible');
 select throws_ok($$insert into public.storefront_advertisements(title,target_path) values ('Invalid link','javascript:alert(1)')$$,'23514',null,'Unsafe destinations are rejected');
 select throws_ok($$insert into public.storefront_advertisements(title,target_path,starts_at,ends_at) values ('Invalid schedule','search.html',now(),now()-interval '1 day')$$,'23514',null,'Invalid schedules are rejected');
 select * from finish();
