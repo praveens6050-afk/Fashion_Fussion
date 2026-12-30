@@ -6,6 +6,8 @@ await build({
   bundle: true,
   format: 'iife',
   platform: 'browser',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  minify: true,
   target: ['es2020'],
   outfile: path.join('dist', 'support-widget.js'),
   assetNames: 'assets/[name]-[hash]',
