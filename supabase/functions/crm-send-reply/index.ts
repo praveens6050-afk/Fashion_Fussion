@@ -60,16 +60,24 @@ async function sendWhatsApp(c:any, body:string, requestId:string): Promise<{id:s
   const token=Deno.env.get("META_WHATSAPP_ACCESS_TOKEN");
   const phoneId=clean(c.metadata?.business_phone_number_id,100);
   const recipient=clean(c.contact_phone,30).replace(/[^0-9]/g,"");
-  if(!token||!phoneId||!recipient) throw new Error("WHATSAPP_SENDER_NOT_CONFIGURED");
-  const lastInbound=Date.parse(String(c.last_inbound_at||c.received_at||""));
-  if(!Number.isFinite(lastInbound)||Date.now()-lastInbound>24*60*60*1000) throw new Error("WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H");
+  if(!token||!/^\d{8,25}$/.test(phoneId)||!/^\d{8,15}$/.test(recipient)) throw new Error("WHATSAPP_SENDER_NOT_CONFIGURED");
+  const lastInbound=Date.parse(String(c.last_inbound_at||""));
+  if(!Number.isFinite(lastInbound)||lastInbound>Date.now()||Date.now()-lastInbound>24*60*60*1000) throw new Error("WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H");
   const graph=(Deno.env.get("META_GRAPH_API_VERSION")||"v23.0");
   let res:Response;
   try{
     res=await fetch("https://graph.facebook.com/"+graph+"/"+encodeURIComponent(phoneId)+"/messages",{method:"POST",headers:{"authorization":"Bearer "+token,"content-type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to:recipient,type:"text",text:{preview_url:false,body},biz_opaque_callback_data:requestId})});
   }catch{throw new Error("WHATSAPP_SEND_OUTCOME_UNCERTAIN");}
   const data=await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(res.status>=500?"WHATSAPP_SEND_OUTCOME_UNCERTAIN":"WHATSAPP_SEND_FAILED");
+  if(!res.ok) {
+    if(res.status>=500) throw new Error("WHATSAPP_SEND_OUTCOME_UNCERTAIN");
+    const code=Number(data?.error?.code);
+    if(code===131047) throw new Error("WHATSAPP_TEMPLATE_REQUIRED_OUTSIDE_24H");
+    if(code===190) throw new Error("WHATSAPP_ACCESS_TOKEN_INVALID");
+    if(code===10||code===200||res.status===403) throw new Error("WHATSAPP_PERMISSION_DENIED");
+    if(res.status===429||[4,17,80007,130429,131056].includes(code)) throw new Error("WHATSAPP_RATE_LIMITED");
+    throw new Error("WHATSAPP_SEND_FAILED");
+  }
   if(typeof data?.messages?.[0]?.id!=="string") throw new Error("WHATSAPP_SEND_OUTCOME_UNCERTAIN");
   return {id:String(data.messages[0].id),provider:"whatsapp"};
 }
