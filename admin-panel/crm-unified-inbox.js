@@ -98,7 +98,7 @@
         return;
       }
       if(button.dataset.action==='inline'){
-        if(!['image/jpeg','image/png','image/webp','image/gif'].includes(mime.toLowerCase()))throw new Error('Inline preview is unavailable for this image type.');
+        if(!['image/jpeg','image/png'].includes(mime.toLowerCase()))throw new Error('Inline preview is unavailable for this image type.');
         const host=button.closest('.crm-wa-attachment');
         const existing=host.querySelector('img.crm-wa-inline-preview');
         if(existing){URL.revokeObjectURL(existing.src);existing.remove();}
