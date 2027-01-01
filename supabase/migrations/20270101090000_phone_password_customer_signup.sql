@@ -2,6 +2,14 @@
 -- OTP ownership remains tied to the challenge ID and authenticated phone number.
 
 ALTER TABLE public.phone_otp_challenges
+  ADD COLUMN IF NOT EXISTS account_user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE public.phone_otp_challenges
+  DROP CONSTRAINT IF EXISTS phone_otp_challenges_audience_check;
+ALTER TABLE public.phone_otp_challenges
+  ADD CONSTRAINT phone_otp_challenges_audience_check
+  CHECK (audience IN ('customer','retailer','seller','customer_recovery'));
+
+ALTER TABLE public.phone_otp_challenges
   ALTER COLUMN email DROP NOT NULL;
 
 CREATE OR REPLACE FUNCTION public.finalize_whatsapp_signup_order_updates(
@@ -32,7 +40,7 @@ BEGIN
 
   SELECT * INTO v_challenge FROM public.phone_otp_challenges
     WHERE id=p_challenge_id AND audience=p_audience
-      AND (email IS NULL OR lower(email)=lower(v_user.email))
+      AND (email IS NULL OR lower(email)=lower(coalesce(v_user.raw_user_meta_data->>'contact_email',v_user.email)))
     FOR UPDATE;
   IF NOT FOUND OR (v_user.phone IS NOT NULL AND v_user.phone IS DISTINCT FROM v_challenge.phone_e164)
      OR v_challenge.consumed_at IS NOT NULL
@@ -121,7 +129,7 @@ BEGIN
   JOIN public.phone_otp_challenges otp
     ON cc.proof_reference='signup:'||NEW.user_id::text||':'||otp.id::text
    AND otp.phone_e164=cc.phone_e164
-   AND (otp.email IS NULL OR lower(otp.email)=lower(u.email))
+   AND (otp.email IS NULL OR lower(otp.email)=lower(coalesce(u.raw_user_meta_data->>'contact_email',u.email)))
    AND otp.audience=CASE
      WHEN u.raw_user_meta_data->>'account_type' IN ('retailer','business','seller')
        THEN 'retailer'
