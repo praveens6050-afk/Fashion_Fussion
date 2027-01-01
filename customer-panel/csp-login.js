@@ -4,7 +4,7 @@ const redirectRaw=new URLSearchParams(location.search).get('redirect');
 const OTP_API='https://seller.fashionfussion.in/api/whatsapp-otp';
 const safe=(e,fallback)=>window.ffCustomerMessage?window.ffCustomerMessage(e,fallback):fallback;
 function show(msg,type='error'){banner.textContent=msg;banner.className='banner show '+type}
-function phoneE164(value){const digits=String(value||'').replace(/\D/g,'');if(/^[6-9]\\d{9}$/.test(digits))return '+91'+digits;if(/^91[6-9]\\d{9}$/.test(digits))return '+'+digits;return ''}
+function phoneE164(value){const digits=String(value||'').replace(/\D/g,'');if(/^[6-9]\d{9}$/.test(digits))return '+91'+digits;if(/^91[6-9]\d{9}$/.test(digits))return '+'+digits;return ''}
 function phoneAuthEmail(phone){return 'wa.'+String(phone||'').replace(/\D/g,'')+'@accounts.fashionfussion.invalid'}
 function safeReturnPath(){if(!redirectRaw)return null;const aliases={checkout:'checkout.html',account:'account.html',orders:'account.html#orders'};const candidate=aliases[redirectRaw]||redirectRaw;try{const u=new URL(candidate,location.href);if(u.origin!==location.origin)return null;const page=u.pathname.split('/').pop();if(page==='product.html'){const id=u.searchParams.get('id')||'';return /^[1-9]\d*$/.test(id)?'product.html?id='+id+'#product-reviews':null}const allowed=new Set(['checkout.html','account.html','cart.html','wishlist.html','notifications.html','coupons.html','gift-cards.html','order-details.html','order-confirmation.html','quote-checkout.html']);if(!allowed.has(page))return null;return page+u.search+u.hash}catch{return null}}
 function syncSignupLinks(){const target=safeReturnPath(),link=document.getElementById('customerSignupLink');if(!link)return;link.href='signup.html'+(target?'?redirect='+encodeURIComponent(target):'')}
