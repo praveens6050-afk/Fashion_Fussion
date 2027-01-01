@@ -338,7 +338,7 @@ module.exports = async function createQuoteOrder(req, res) {
       prepaid_discount: 0,
       cod_fee_non_refundable: false,
       customer_name: customerName,
-      customer_email: user.email || null,
+      customer_email: user.user_metadata?.contact_email || ((user.email || '').endsWith('@accounts.fashionfussion.invalid') ? null : user.email || null),
       customer_phone: customerPhone,
       items: normalized.items,
       coupon_code: null,
