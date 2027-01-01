@@ -33,6 +33,9 @@ async function createPhoneAccount(env,body){
     throw Object.assign(new Error('Your WhatsApp verification expired. Request and verify a new code.'),{status:409});
   if(challenge.email&&email!==String(challenge.email).toLowerCase())
     throw Object.assign(new Error('Email changed after mobile verification. Verify the mobile again or use the same email.'),{status:409});
+  const profilePhone=challenge.phone_e164.replace(/^\\+91/,'');
+  const existingProfiles=await rest(env,`profiles?phone=eq.${encodeURIComponent(profilePhone)}&select=id&limit=1`);
+  if(existingProfiles?.length)throw Object.assign(new Error('An account with this verified mobile number already exists. Sign in or reset its password.'),{status:409});
   const key=serverKey(env),userMetadata={account_type:'customer',full_name:fullName,phone:challenge.phone_e164,contact_email:email||null,whatsapp_signup_challenge_id:challengeId};
   if(body.whatsapp_order_updates_opt_in===true){userMetadata.whatsapp_order_updates_opt_in=true;userMetadata.whatsapp_order_updates_consent_version='signup_order_updates_v1'}
   const payload={email:phoneAuthEmail(challenge.phone_e164),email_confirm:true,password,user_metadata:userMetadata};
