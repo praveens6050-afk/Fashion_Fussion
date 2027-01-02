@@ -23,7 +23,12 @@ export async function onRequest({request}){
     if(!payload||typeof payload!=='object'||Array.isArray(payload)){
       return json(502,{error:'WhatsApp OTP service returned an unexpected response (HTTP '+upstream.status+', '+(contentType||'unknown content type')+'). Please try again.'});
     }
-    if(!upstream.ok&&!payload.error)payload.error='WhatsApp OTP service returned HTTP '+upstream.status+'. Please try again.';
+    if(!upstream.ok){
+      const nestedError=payload.error&&typeof payload.error==='object'?payload.error.message:'';
+      const listError=Array.isArray(payload.errors)?payload.errors.map(item=>typeof item==='string'?item:item?.message).find(Boolean):'';
+      const message=typeof payload.error==='string'&&payload.error?payload.error:typeof nestedError==='string'&&nestedError?nestedError:typeof payload.message==='string'&&payload.message?payload.message:typeof listError==='string'&&listError?listError:'';
+      payload.error=message||'WhatsApp OTP service returned HTTP '+upstream.status+'. Please try again.';
+    }
     return json(upstream.status,payload);
   }catch{
     return json(502,{error:'WhatsApp OTP service is temporarily unavailable. Please try again.'});
