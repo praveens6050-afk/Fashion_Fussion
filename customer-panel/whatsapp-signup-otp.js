@@ -13,10 +13,13 @@
   function startTimer(seconds){remaining=seconds;send.disabled=true;send.textContent=`Resend in ${remaining}s`;if(timer)clearInterval(timer);timer=setInterval(()=>{remaining-=1;if(remaining<=0){clearInterval(timer);timer=null;send.disabled=Boolean(verifiedKey);send.textContent=verifiedKey?'Verified':'Resend OTP'}else send.textContent=`Resend in ${remaining}s`},1000)}
   async function call(body){
     let r;
-    try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+    try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})}
     catch{throw new Error('WhatsApp OTP service could not be reached. Check your connection and try again.')}
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||'WhatsApp OTP request failed. Please try again.');
+    const text=await r.text();
+    let d={};
+    try{d=JSON.parse(text)}catch{}
+    if(!r.ok)throw new Error(d.error||'WhatsApp OTP service returned HTTP '+r.status+'. Please try again.');
+    if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('WhatsApp OTP service returned an unexpected response. Please try again.');
     return d
   }
   send.addEventListener('click',async()=>{const mail=email.value.trim().toLowerCase(),mobile=phone.value.trim(),phoneDigits=digits(mobile),allowedPhoneChars=Array.from(mobile).every(ch=>(ch>='0'&&ch<='9')||['+',' ','(',')','-'].includes(ch));if(mail&&email.validity.typeMismatch){setStatus('Enter a valid email address.','error');email.focus();return}if(!allowedPhoneChars||phoneDigits.length<10||phoneDigits.length>15){setStatus('Enter a valid mobile number first.','error');phone.focus();return}send.disabled=true;setStatus('Sending verification code on WhatsApp…');try{const d=await call({action:'send',email:mail,phone:mobile,audience:accountType()});challengeId=d.challenge_id;verifiedKey='';verify.disabled=false;startTimer(d.resend_after||60);setStatus(`OTP sent to ${d.phone_hint||'your WhatsApp number'}. It expires in 5 minutes.`,'success');otp.focus()}catch(e){send.disabled=false;send.textContent='Send OTP on WhatsApp';setStatus(e.message,'error')}});
