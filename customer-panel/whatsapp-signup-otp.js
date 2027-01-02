@@ -20,10 +20,11 @@
     try{d=JSON.parse(text)}catch{}
     if(!r.ok){
       const errorObject=d&&typeof d.error==='object'?d.error:{};
-      const providerMessage=typeof d.error==='string'?d.error:errorObject.error_user_msg||errorObject.message||errorObject.error_data?.details||d.message||d.error_description;
+      const providerMessage=typeof d.error==='string'?d.error:errorObject.error_user_msg||errorObject.message||errorObject.error_data?.details||d.detail||d.message||d.error_description||d.title;
+      const providerCode=d.error_code||d.error_name||errorObject.code||errorObject.error_subcode||'';
       const contentType=r.headers.get('Content-Type')||'unknown response type';
       const fields=d&&typeof d==='object'&&!Array.isArray(d)?Object.keys(d).slice(0,8).join(', '):'';
-      const details=providerMessage||('HTTP '+r.status+' ('+contentType+(fields?'; fields: '+fields:'')+'). The WhatsApp service did not return a readable error.');
+      const details=providerMessage?String(providerMessage)+(providerCode?' ('+String(providerCode).slice(0,80)+')':''):('HTTP '+r.status+' ('+contentType+(fields?'; fields: '+fields:'')+'). The WhatsApp service did not return a readable error.');
       throw new Error(String(details).slice(0,500));
     }
     if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('WhatsApp OTP service returned an unexpected response. Please try again.');
