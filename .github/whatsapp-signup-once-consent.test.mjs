@@ -14,10 +14,9 @@ test('signup collects a separate unchecked opt-in for future transactional Whats
 });
 test('OTP verification does not silently imply order-updates permission',()=>{
  const code=read('csp-signup.js');
- assert.match(code,/getElementById\('whatsappTransactionalOptIn'\)\?\.checked===true/);
- assert.match(code,/metadata\.whatsapp_order_updates_opt_in=true/);
- assert.match(code,/metadata\.whatsapp_order_updates_consent_version='signup_order_updates_v1'/);
- assert.doesNotMatch(code,/metadata\.whatsapp_order_updates_opt_in\s*=\s*false/);
+ assert.match(code,/whatsapp_order_updates_opt_in:document\.getElementById\('whatsappTransactionalOptIn'\)\?\.checked===true/);
+ assert.doesNotMatch(code,/whatsapp_order_updates_opt_in\s*:\s*true/);
+ assert.doesNotMatch(code,/whatsapp_order_updates_opt_in\s*=\s*true/);
 });
 test('checkout does not ask for order-by-order WhatsApp opt-in or impersonate consent',()=>{
  const html=read('checkout.html'),script=read('checkout.js');
