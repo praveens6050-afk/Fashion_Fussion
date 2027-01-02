@@ -7,9 +7,12 @@ export async function onRequest({request}){
   if(origin&&!ALLOWED_ORIGINS.has(origin))return json(403,{error:'Origin not allowed'});
   let body;
   try{body=await request.text()}catch{return json(400,{error:'Invalid request body'})}
+  if(body.length>8192)return json(413,{error:'Request is too large'});
   try{
     const headers={'Content-Type':'application/json'};
     if(origin)headers.Origin=origin;
+    const clientIp=request.headers.get('CF-Connecting-IP');
+    if(clientIp)headers['CF-Connecting-IP']=clientIp;
     const upstream=await fetch(UPSTREAM,{method:'POST',headers,body});
     return new Response(upstream.body,{status:upstream.status,headers:{
       'Content-Type':upstream.headers.get('Content-Type')||'application/json; charset=utf-8',
